@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10172a">
+  <title>DZLang — Mini Compiler</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1020;--panel:#131c31;--panel2:#0d1528;--line:#263552;--text:#edf3ff;--muted:#9aabc8;--accent:#65d6c4;--bad:#ff7777;--good:#72e0a2}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1b3150 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+    .wrap{max-width:1450px;margin:auto;padding:24px}.top{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#65d6c4,#4b83d8);display:grid;place-items:center;color:#071321;font-weight:900;font-size:20px}.brand h1{font-size:22px;margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:13px}.tag{border:1px solid var(--line);border-radius:30px;padding:7px 12px;color:var(--muted);font-size:12px}
+    .layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(340px,.85fr);gap:18px}.card{background:linear-gradient(180deg,#17223a,var(--panel));border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 14px 35px #0002;min-width:0}.card h2{font-size:15px;margin:0 0 14px}.editor-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.file{color:var(--muted);font:12px ui-monospace,monospace}textarea{display:block;width:100%;min-height:510px;resize:vertical;border:1px solid #293b5c;border-radius:11px;background:#080e1c;color:#dce9ff;padding:16px;font:14px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;outline:none;tab-size:4}textarea:focus{border-color:var(--accent)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:13px}button{border:0;border-radius:10px;padding:11px 17px;font-weight:750;cursor:pointer}.primary{background:var(--accent);color:#071b22}.secondary{background:#253653;color:var(--text)}button:disabled{opacity:.6;cursor:wait}.hint{color:var(--muted);font-size:12px;margin:12px 0 0}
+    .right{display:grid;gap:15px;align-content:start}.statuses{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.status{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:11px}.status small{display:block;color:var(--muted);font-size:11px}.status strong{display:block;margin-top:5px;font-size:14px}.good{color:var(--good)}.bad{color:var(--bad)}.neutral{color:var(--muted)}.meta{color:var(--muted);font-size:12px;margin:12px 0 0}.error-list{max-height:220px;overflow:auto}.empty{color:var(--good);font-size:13px}.error{border-left:3px solid var(--bad);background:#391f2b;padding:9px 11px;border-radius:6px;margin:7px 0;font-size:12px;overflow-wrap:anywhere}.error b{color:#ffaaaa}.table-wrap{max-height:280px;overflow:auto;border:1px solid var(--line);border-radius:9px}table{width:100%;border-collapse:collapse;font:12px ui-monospace,monospace}th,td{padding:8px 9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{position:sticky;top:0;background:#1a2944;color:var(--muted)}td{color:#d9e6fa}.symbols{display:flex;flex-wrap:wrap;gap:7px}.symbol{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:6px 9px;font:12px ui-monospace,monospace}.footer{text-align:center;color:#7183a2;font-size:11px;margin:20px 0 4px}
+    @media(max-width:850px){.wrap{padding:14px}.layout{grid-template-columns:1fr}.top{align-items:flex-start}.tag{display:none}textarea{min-height:360px}.statuses{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:420px){.statuses{grid-template-columns:1fr}.brand h1{font-size:19px}}
+  </style>
+</head>
+<body><main class="wrap">
+  <header class="top"><div class="brand"><div class="logo">DZ</div><div><h1>DZLang <span style="color:var(--accent)">Compiler</span></h1><p>Mini langage de programmation — b Darija ta3 Dzayer</p></div></div><div class="tag">LEXICAL · SYNTAXIQUE · SÉMANTIQUE</div></header>
+  <section class="layout">
+    <article class="card"><div class="editor-head"><h2>Éditeur de code source</h2><span class="file">programme.dz</span></div>
+      <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off">{{ default_code }}</textarea>
+      <div class="actions"><button class="primary" id="analyzeBtn" onclick="runAnalysis()">▶ Analyser le programme</button><button class="secondary" onclick="resetCode()">Réinitialiser</button></div>
+      <p class="hint">Écris ton programme DZLang puis clique sur « Analyser » pour lancer les trois phases du compilateur.</p>
+    </article>
+    <div class="right">
+      <section class="card"><h2>Résultat de l'analyse</h2><div class="statuses">
+        <div class="status"><small>Analyse lexicale</small><strong id="lexStatus" class="neutral">En attente</strong></div>
+        <div class="status"><small>Analyse syntaxique</small><strong id="synStatus" class="neutral">En attente</strong></div>
+        <div class="status"><small>Analyse sémantique</small><strong id="semStatus" class="neutral">En attente</strong></div>
+      </div><p class="meta" id="summary">Aucune analyse effectuée.</p></section>
+      <section class="card"><h2>Erreurs détectées <span id="errCount" class="neutral">(0)</span></h2><div class="error-list" id="errorPanel"><span class="neutral">Lance une analyse pour afficher les résultats.</span></div></section>
+      <section class="card"><h2>Table des symboles</h2><div id="symbolPanel" class="symbols"><span class="neutral">Aucun symbole pour le moment.</span></div></section>
+      <section class="card"><h2>Tokens reconnus</h2><div class="table-wrap"><table><thead><tr><th>Type</th><th>Valeur</th><th>Ligne</th><th>Col.</th></tr></thead><tbody id="tokenBody"><tr><td colspan="4" class="neutral">Aucun token.</td></tr></tbody></table></div></section>
+    </div>
+  </section><footer class="footer">DZLang — Projet de Compilation · L3 Informatique</footer>
+</main>
+<script>
+const initialCode = document.getElementById('code').value;
+function safe(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function setStatus(id,valid,blocked=false){const el=document.getElementById(id);el.textContent=blocked?'Non exécutée':valid?'Valide':'Échec';el.className=blocked?'neutral':valid?'good':'bad';}
+function resetCode(){document.getElementById('code').value=initialCode;runAnalysis();}
+async function runAnalysis(){
+ const btn=document.getElementById('analyzeBtn');btn.disabled=true;btn.textContent='Analyse en cours…';
+ try{
+  const response=await fetch('/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:document.getElementById('code').value})});
+  const data=await response.json();if(!response.ok)throw new Error(data.message||'Erreur du serveur');
+  setStatus('lexStatus',data.lexical_valid);setStatus('synStatus',data.syntax_valid,!data.lexical_valid);setStatus('semStatus',data.semantic_valid,!data.syntax_valid);
+  const s=data.summary;document.getElementById('summary').textContent=`${s.token_count} tokens · ${s.lexical_errors} erreur(s) lexicale(s) · ${s.syntax_errors} syntaxique(s) · ${s.semantic_errors} sémantique(s)`;
+  document.getElementById('errCount').textContent=`(${data.errors.length})`;
+  document.getElementById('errorPanel').innerHTML=data.errors.length?data.errors.map(e=>`<div class="error"><b>${safe(e.phase)}</b> — ligne ${e.line}, colonne ${e.col}<br>${safe(e.message)}</div>`).join(''):'<span class="empty">✓ Aucun problème détecté. Le programme est valide !</span>';
+  document.getElementById('tokenBody').innerHTML=data.tokens.length?data.tokens.map(t=>`<tr><td>${safe(t.type)}</td><td>${safe(t.value)}</td><td>${t.line}</td><td>${t.col}</td></tr>`).join(''):'<tr><td colspan="4">Aucun token.</td></tr>';
+  const entries=Object.entries(data.symbols||{});document.getElementById('symbolPanel').innerHTML=entries.length?entries.map(([n,t])=>`<span class="symbol">${safe(n)} : ${safe(t)}</span>`).join(''):'<span class="neutral">Aucun symbole global déclaré.</span>';
+ }catch(err){document.getElementById('errorPanel').innerHTML=`<div class="error">${safe(err.message)}. Vérifie que le serveur DZLang est démarré.</div>`;}
+ finally{btn.disabled=false;btn.textContent='▶ Analyser le programme';}
+}
+runAnalysis();
+</script></body></html>
